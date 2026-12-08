@@ -1,10 +1,13 @@
 from typing import Any
+
 from pydantic import BaseModel, Field
+
 
 class Pin(BaseModel):
     number: int | None = None
     name: str | None = None
     description: str | None = None
+
 
 class DatasheetResult(BaseModel):
     part_number: str | None = None
