@@ -41,5 +41,19 @@ class VoteMetadata(BaseModel):
     pinout: FieldVote
 
 
+class RegexEvidence(BaseModel):
+    value: str
+    page: int
+    quote: str
+    source: Literal["pdf_text", "ocr"]
+
+
+class RegexFinding(BaseModel):
+    field: Literal["part_number", "manufacturer", "package"]
+    status: Literal["filled", "matches", "conflict", "ambiguous", "candidate"]
+    evidence: list[RegexEvidence]
+
+
 class DatasheetResult(DatasheetExtraction):
     vote: VoteMetadata | None = None
+    regex_findings: list[RegexFinding] = Field(default_factory=list)

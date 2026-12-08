@@ -44,7 +44,7 @@ def _tally(votes: Sequence[T], majority: int) -> tuple[T | None, FieldVote]:
 
 
 def _has_component_data(result: DatasheetResult) -> bool:
-    data = result.model_dump(exclude={"source_pages", "confidence", "warnings", "vote"})
+    data = result.model_dump(exclude={"source_pages", "confidence", "warnings", "vote", "regex_findings"})
     return any(value.strip() if isinstance(value, str) else value for value in data.values())
 
 

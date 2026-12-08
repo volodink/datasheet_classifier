@@ -6,6 +6,7 @@ from ..errors import (
 from ..models import ExtractedDocument
 from ..ports import DatasheetAnalyzer, DocumentExtractor
 from ..schemas import DatasheetResult
+from .regex_enrichment import enrich
 
 
 class DatasheetParsingService:
@@ -36,6 +37,7 @@ class DatasheetParsingService:
             )
 
         result = await self._analyzer.analyze(extraction.text)
+        result = enrich(result, extraction.pages)
         self._add_provenance(result, extraction)
         return result
 
