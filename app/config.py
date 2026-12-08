@@ -6,9 +6,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "datasheet-classifier"
-    openai_base_url: str = "http://host.docker.internal:1234/v1"
-    openai_api_key: str = "lm-studio"
-    openai_model: str = "local-model"
+    openai_base_url: str = ""
+    openai_api_key: str = ""
+    openai_model: str = ""
     openai_models: list[str] = Field(default_factory=list)
     voting_model_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
     max_file_size_mb: int = Field(default=50, gt=0)

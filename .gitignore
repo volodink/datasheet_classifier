@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Pi dependencies, credentials and local sessions
+.pi/node_modules/
+.pi/auth.json
+.pi/models.json
+.pi/sessions/
