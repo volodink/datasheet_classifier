@@ -14,7 +14,11 @@ def test_parse_pdf_with_models_from_environment(monkeypatch) -> None:
 
     async def complete_json(self, messages, model):
         calls.append((model, messages[-1]["content"]))
-        return json.dumps({"part_number": "WRONG" if model == "a" else "X1"})
+        assert '"vote"' not in messages[0]["content"]
+        payload = {"part_number": "X1"}
+        if model == "c":
+            payload.update(package="SOT-23", pins=[{"number": 1, "name": "GND"}])
+        return json.dumps(payload)
 
     monkeypatch.setenv("OPENAI_MODELS", '["a", "b", "c"]')
     monkeypatch.setattr("app.dependencies.get_settings", lambda: Settings(_env_file=None))
@@ -38,8 +42,18 @@ def test_parse_pdf_with_models_from_environment(monkeypatch) -> None:
         get_datasheet_analyzer.cache_clear()
 
     assert response.status_code == 200
-    assert response.json()["part_number"] == "X1"
-    assert any("согласие 2/3" in warning for warning in response.json()["warnings"])
+    body = response.json()
+    assert body["part_number"] == "X1"
+    assert body["package"] == "SOT-23"
+    assert body["pins"][0]["name"] == "GND"
+    assert body["vote"] == {
+        "total_models": 3,
+        "required_votes": 2,
+        "selected_model": "c",
+        "unavailable_models": [],
+        "identity": {"status": "confirmed", "agreeing_models": 3, "eligible_models": 3},
+        "pinout": {"status": "insufficient_data", "agreeing_models": 1, "eligible_models": 1},
+    }
     assert [model for model, _ in calls] == ["a", "b", "c"]
     inputs = {text.strip() for _, text in calls}
     assert inputs == {"--- PAGE 1 ---\nDatasheet for X1"}
