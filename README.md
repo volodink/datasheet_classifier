@@ -2,6 +2,8 @@
 
 FastAPI-сервис для загрузки datasheet и извлечения структурированных данных в JSON.
 
+Для разработки: [настройка Pi и агентов](.pi/README.md).
+
 ## Архитектура
 
 Проект разделён на независимые слои:
@@ -24,27 +26,21 @@ docker compose up --build
 
 Swagger: http://localhost:8000/docs
 
-## LM Studio
+## Подключение LLM
 
-LM Studio должен быть запущен на машине, где работает Docker, с включённым локальным сервером.
-
-В `.env` указывается OpenAI-compatible endpoint:
+У сервиса нет предустановленного модельного сервера. Без настройки `/health` и `/docs` доступны, а `POST /api/v1/datasheets/parse` возвращает `503` без отправки документа. Чтобы включить анализ, явно задайте в `.env` адрес OpenAI-совместимого API, ключ и одну модель:
 
 ~~~env
-OPENAI_BASE_URL=http://host.docker.internal:1234/v1
-OPENAI_API_KEY=lm-studio
-OPENAI_MODEL=имя-загруженной-модели
+OPENAI_BASE_URL=https://your-model-api.example/v1
+OPENAI_API_KEY=your-key
+OPENAI_MODEL=your-model-id
 ~~~
 
-Если LM Studio использует порт `1235`, измените только порт:
-
-~~~env
-OPENAI_BASE_URL=http://host.docker.internal:1235/v1
-~~~
+Если в существующем `.env` сохранились старые настройки, очистите значения и перезапустите контейнер, чтобы отключить этот сервер.
 
 ## Голосование моделей
 
-В `.env` задайте JSON-массив уникальных ID моделей LM Studio. Список ID можно получить через [`GET /v1/models`](https://lmstudio.ai/docs/developer/openai-compat/models) на вашем сервере.
+Вместо `OPENAI_MODEL` можно задать JSON-массив уникальных ID моделей, доступных на том же endpoint:
 
 ~~~env
 OPENAI_MODELS=["model-a","model-b","model-c"]
@@ -78,7 +74,7 @@ curl -X POST http://localhost:8000/api/v1/datasheets/parse \
 
 1. извлекает текстовый слой PDF;
 2. для страниц без текста запускает OCR Tesseract (`rus+eng`);
-3. отправляет объединённый текст в одну или несколько локальных LLM;
+3. отправляет объединённый текст в одну или несколько явно настроенных LLM;
 4. возвращает структурированный JSON.
 
 ## Тесты

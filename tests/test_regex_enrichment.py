@@ -64,6 +64,8 @@ def test_parse_pdf_enriches_json_without_adding_llm_votes(monkeypatch) -> None:
         assert '"regex_findings"' not in messages[0]["content"]
         return json.dumps({"part_number": "X1"})
 
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://llm.example.invalid/v1")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-token")
     monkeypatch.setenv("OPENAI_MODELS", '["a", "b", "c"]')
     monkeypatch.setattr("app.dependencies.get_settings", lambda: Settings(_env_file=None))
     monkeypatch.setattr(OpenAIChatGateway, "complete_json", complete_json)

@@ -16,3 +16,7 @@ class EmptyDocumentError(DatasheetError):
 
 class AnalysisError(DatasheetError):
     pass
+
+
+class AnalysisNotConfiguredError(DatasheetError):
+    pass
