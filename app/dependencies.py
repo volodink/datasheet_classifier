@@ -10,6 +10,7 @@ from .config import get_settings
 from .ports import DatasheetAnalyzer, DocumentExtractor
 from .services.document_extraction import PdfDocumentExtractor
 from .services.parsing import DatasheetParsingService
+from .services.voting import VotingDatasheetAnalyzer
 
 
 @lru_cache
@@ -31,7 +32,17 @@ def get_datasheet_analyzer() -> DatasheetAnalyzer:
         base_url=settings.openai_base_url,
         api_key=settings.openai_api_key,
     )
-    return OpenAIDatasheetAnalyzer(gateway=gateway, model=settings.openai_model)
+    models = settings.openai_models or [settings.openai_model]
+    if len(models) == 1:
+        return OpenAIDatasheetAnalyzer(gateway=gateway, model=models[0])
+
+    return VotingDatasheetAnalyzer(
+        analyzers={
+            model: OpenAIDatasheetAnalyzer(gateway=gateway, model=model)
+            for model in models
+        },
+        timeout_seconds=settings.voting_model_timeout_seconds,
+    )
 
 
 @lru_cache
